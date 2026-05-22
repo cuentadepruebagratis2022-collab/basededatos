@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#185FA5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Neurología">
+<meta name="description" content="Base de datos neurología pediátrica desmielinizante">
+<title>Neurología Pediátrica</title>
+<link rel="manifest" id="manifestLink">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f7fa;color:#1a1a2e;font-size:16px;}
+  :root{
+    --blue:#185FA5;--blue-light:#E6F1FB;--blue-dark:#0C447C;
+    --green:#3B6D11;--green-light:#EAF3DE;
+    --red:#A32D2D;--red-light:#FCEBEB;
+    --amber:#854F0B;--amber-light:#FAEEDA;
+    --purple:#534AB7;--purple-light:#EEEDFE;
+    --teal:#0F6E56;--teal-light:#E1F5EE;
+    --coral:#993C1D;--coral-light:#FAECE7;
+    --gray:#5F5E5A;--gray-light:#F1EFE8;
+    --border:#e0e4ef;--surface:#ffffff;--bg:#f5f7fa;
+    --text:#1a1a2e;--text2:#5a5a7a;--text3:#9090aa;
+    --radius:12px;--radius-sm:8px;--radius-lg:16px;
+  }
+
+  /* LAYOUT */
+  .screen{display:none;flex-direction:column;height:100vh;max-width:430px;margin:0 auto;background:var(--bg);}
+  .screen.active{display:flex;}
+  .topbar{background:var(--surface);padding:14px 16px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0;}
+  .topbar-back{background:none;border:none;cursor:pointer;color:var(--text);padding:4px;font-size:20px;line-height:1;display:flex;align-items:center;}
+  .topbar-info{flex:1;}
+  .topbar-title{font-size:16px;font-weight:600;color:var(--text);}
+  .topbar-sub{font-size:12px;color:var(--text2);margin-top:1px;}
+  .topbar-action{background:var(--blue);color:#fff;border:none;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;}
+  .content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;}
+  .bottom-bar{background:var(--surface);padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:10px;flex-shrink:0;}
+
+  /* BUTTONS */
+  .btn{padding:13px 20px;border-radius:var(--radius);border:none;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .15s,transform .1s;-webkit-appearance:none;}
+  .btn:active{opacity:.82;transform:scale(0.98);}
+  .btn-primary{background:var(--blue);color:#fff;flex:1;}
+  .btn-secondary{background:var(--surface);color:var(--text);border:1px solid var(--border);}
+  .btn-success{background:var(--green);color:#fff;flex:1;}
+  .btn-block{width:100%;margin-bottom:10px;border-radius:var(--radius);}
+
+  /* FORM */
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+  .field select,.field input,.field textarea{width:100%;padding:13px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:15px;font-family:inherit;-webkit-appearance:none;appearance:none;outline:none;}
+  .field select:focus,.field input:focus,.field textarea:focus{border-color:var(--blue);}
+  .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235a5a7a' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px;}
+  .field textarea{min-height:80px;resize:vertical;line-height:1.5;}
+  .col2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .subsec{margin:20px 0 4px;}
+  .subsec-label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;padding-bottom:8px;border-bottom:1px solid var(--border);margin-bottom:12px;}
+
+  /* TOGGLE BUTTONS */
+  .tg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .tg-btn{padding:13px 8px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--surface);font-size:14px;color:var(--text2);cursor:pointer;text-align:center;transition:all .15s;font-family:inherit;line-height:1.2;}
+  .tg-btn:active{transform:scale(0.97);}
+  .tg-btn.si{background:var(--green-light);border-color:#97C459;color:var(--green);font-weight:600;}
+  .tg-btn.no{background:var(--red-light);border-color:#F09595;color:var(--red);font-weight:600;}
+  .tg-btn.sel{background:var(--blue-light);border-color:var(--blue);color:var(--blue-dark);font-weight:600;}
+
+  /* STEPPER */
+  .stepper{background:var(--surface);padding:10px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;overflow-x:auto;scrollbar-width:none;gap:0;flex-shrink:0;}
+  .stepper::-webkit-scrollbar{display:none;}
+  .st{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-width:50px;}
+  .st-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:2px solid var(--border);color:var(--text3);background:var(--bg);transition:all .2s;}
+  .st-dot.active{border-color:var(--blue);background:var(--blue);color:#fff;}
+  .st-dot.done{border-color:var(--green);background:var(--green-light);color:var(--green);}
+  .st-lbl{font-size:9px;color:var(--text3);text-align:center;max-width:50px;line-height:1.2;}
+  .st-lbl.active{color:var(--blue);font-weight:600;}
+  .st-line{width:14px;height:2px;background:var(--border);flex-shrink:0;margin-bottom:13px;}
+  .st-line.done{background:#97C459;}
+
+  /* PROGRESS */
+  .progress{height:3px;background:var(--border);flex-shrink:0;}
+  .progress-fill{height:100%;background:var(--blue);transition:width .35s;}
+
+  /* HOME */
+  .hero{background:var(--blue);color:#fff;padding:20px 16px;margin:-16px -16px 16px;}
+  .hero-title{font-size:20px;font-weight:700;}
+  .hero-sub{font-size:13px;opacity:.8;margin-top:4px;}
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .stat-card{background:var(--surface);border-radius:var(--radius);padding:14px;border:1px solid var(--border);}
+  .stat-num{font-size:26px;font-weight:700;color:var(--text);}
+  .stat-lbl{font-size:12px;color:var(--text2);margin-top:3px;}
+  .drive-card{background:var(--surface);border-radius:var(--radius);padding:14px 16px;border:1px solid var(--border);margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;}
+  .drive-card:active{background:var(--bg);}
+  .drive-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+  .drive-icon.connected{background:var(--green-light);color:var(--green);}
+  .drive-icon.disconnected{background:var(--gray-light);color:var(--gray);}
+  .drive-info{flex:1;}
+  .drive-name{font-size:14px;font-weight:600;}
+  .drive-status{font-size:12px;color:var(--text2);margin-top:2px;}
+
+  /* RECORDS */
+  .rec-item{background:var(--surface);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;border:1px solid var(--border);cursor:pointer;transition:border-color .15s;}
+  .rec-item:active{border-color:var(--blue);background:var(--blue-light);}
+  .rec-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+  .rec-name{font-size:15px;font-weight:600;}
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+  .b-mogad{background:var(--blue-light);color:var(--blue-dark);}
+  .b-adem{background:var(--green-light);color:var(--green);}
+  .b-em{background:var(--amber-light);color:var(--amber);}
+  .b-aqp4{background:var(--purple-light);color:var(--purple);}
+  .b-nd{background:var(--gray-light);color:var(--gray);}
+  .rec-meta{font-size:12px;color:var(--text2);margin-top:5px;display:flex;gap:10px;flex-wrap:wrap;}
+  .rec-meta span{display:flex;align-items:center;gap:3px;}
+
+  /* TOAST */
+  .toast-wrap{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:999;width:calc(100% - 32px);max-width:380px;}
+  .toast{padding:13px 16px;border-radius:var(--radius);font-size:14px;font-weight:500;text-align:center;display:none;animation:slideUp .25s ease;}
+  .toast.show{display:block;}
+  .toast.ok{background:var(--green);color:#fff;}
+  .toast.err{background:var(--red);color:#fff;}
+  .toast.info{background:var(--blue);color:#fff;}
+  @keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+  /* SETUP MODAL */
+  .modal-wrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:flex-end;padding:0;}
+  .modal-wrap.show{display:flex;}
+  .modal{background:var(--surface);border-radius:var(--radius-lg) var(--radius-lg) 0 0;padding:20px 16px 32px;width:100%;max-height:85vh;overflow-y:auto;}
+  .modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px;}
+  .modal h3{font-size:17px;font-weight:700;margin-bottom:6px;}
+  .modal p{font-size:14px;color:var(--text2);margin-bottom:16px;line-height:1.5;}
+  .modal .field{margin-bottom:14px;}
+  .step-box{background:var(--bg);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:10px;border:1px solid var(--border);}
+  .step-box strong{display:block;font-size:13px;margin-bottom:4px;}
+  .step-box span{font-size:12px;color:var(--text2);line-height:1.5;}
+  .step-num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:700;margin-right:6px;flex-shrink:0;}
+
+  /* SUMMARY */
+  .summary-row{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--border);gap:8px;}
+  .summary-key{font-size:13px;color:var(--text2);flex-shrink:0;}
+  .summary-val{font-size:13px;font-weight:600;text-align:right;}
+
+  /* INSTALL BANNER */
+  .install-banner{background:var(--blue-light);border:1px solid var(--blue);border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;display:none;}
+  .install-banner.show{display:block;}
+  .install-banner p{font-size:13px;color:var(--blue-dark);margin-bottom:8px;line-height:1.4;}
+  .install-banner button{background:var(--blue);color:#fff;border:none;border-radius:var(--radius-sm);padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;width:100%;}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast-wrap"><div class="toast" id="toast"></div></div>
+
+<!-- ===== HOME ===== -->
+<div class="screen active" id="scHome">
+  <div class="topbar">
+    <div class="topbar-info">
+      <div class="topbar-title">🧠 Neurología Pediátrica</div>
+      <div class="topbar-sub">Enfermedades desmielinizantes</div>
+    </div>
+    <button class="topbar-action" onclick="goRecords()" aria-label="Ver registros" style="background:var(--gray-light);color:var(--text);">☰</button>
+  </div>
+  <div class="content">
+    <div class="install-banner" id="installBanner">
+      <p>📲 Instalá esta app en tu celular para usarla sin internet.</p>
+      <button onclick="installApp()">Instalar en pantalla de inicio</button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" id="hTotal">0</div><div class="stat-lbl">Registros</div></div>
+      <div class="stat-card"><div class="stat-num" id="hHoy">0</div><div class="stat-lbl">Cargados hoy</div></div>
+      <div class="stat-card"><div class="stat-num" id="hMogad">0</div><div class="stat-lbl">MOGAD</div></div>
+      <div class="stat-card"><div class="stat-num" id="hAdem">0</div><div class="stat-lbl">ADEM</div></div>
+    </div>
+    <div class="drive-card" onclick="openDriveSetup()" id="driveCard">
+      <div class="drive-icon disconnected" id="driveIcon">📋</div>
+      <div class="drive-info">
+        <div class="drive-name" id="driveName">Conectar Google Sheets</div>
+        <div class="drive-status" id="driveStatusTxt">Los datos se guardan solo en este celular</div>
+      </div>
+      <span style="color:var(--text3);font-size:18px;">›</span>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="goNewForm()" style="margin-top:4px;font-size:16px;padding:16px;">+ Nuevo registro</button>
+    <button class="btn btn-secondary btn-block" onclick="goRecords()">📋 Ver todos los registros</button>
+    <button class="btn btn-secondary btn-block" onclick="exportCSV()">⬇ Exportar CSV</button>
+  </div>
+</div>
+
+<!-- ===== RECORDS ===== -->
+<div class="screen" id="scRecords">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goHome()">‹</button>
+    <div class="topbar-info"><div class="topbar-title">Registros</div></div>
+    <button class="topbar-action" onclick="goNewForm()" aria-label="Nuevo registro">+</button>
+  </div>
+  <div class="content" id="recordsList"></div>
+</div>
+
+<!-- ===== FORM ===== -->
+<div class="screen" id="scForm">
+  <div class="topbar">
+    <button class="topbar-back" onclick="formBack()" aria-label="Volver">‹</button>
+    <div class="topbar-info">
+      <div class="topbar-title" id="fTitle">Nuevo registro</div>
+      <div class="topbar-sub" id="fSub">Paso 1 de 6</div>
+    </div>
+    <span style="font-size:13px;color:var(--text2);" id="fCounter">1/6</span>
+  </div>
+  <div class="progress"><div class="progress-fill" id="fProg" style="width:16.6%"></div></div>
+  <div class="stepper" id="fStepper"></div>
+  <div class="content" id="fBody"></div>
+  <div class="bottom-bar">
+    <button class="btn btn-secondary" id="fBtnBack" onclick="stepPrev()" style="display:none;min-width:54px;">‹</button>
+    <button class="btn btn-primary" id="fBtnNext" onclick="stepNext()">Siguiente ›</button>
+  </div>
+</div>
+
+<!-- ===== DRIVE SETUP MODAL ===== -->
+<div class="modal-wrap" id="driveModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>📊 Conectar Google Sheets</h3>
+    <p>Todos los registros se guardarán automáticamente en una planilla de Google Sheets compartida con el equipo.</p>
+    <div class="step-box"><strong><span class="step-num">1</span>Crear la planilla</strong><span>Abrí Google Sheets (sheets.google.com), creá una planilla nueva y nombrala "Base Neurología".</span></div>
+    <div class="step-box"><strong><span class="step-num">2</span>Obtener el ID</strong><span>Copiá el ID de la URL: docs.google.com/spreadsheets/d/<strong style="color:var(--blue);">ESTE_ES_EL_ID</strong>/edit</span></div>
+    <div class="step-box"><strong><span class="step-num">3</span>Publicar como webapp</strong><span>En la planilla: Extensiones → Apps Script → pegá el script que encontrás en el archivo README.txt → Implementar → Nueva implementación → Aplicación web → Acceso: Cualquier persona → Copiar la URL.</span></div>
+    <div class="step-box"><strong><span class="step-num">4</span>Pegar la URL abajo</strong><span>Pegá la URL del Apps Script (no la del Sheets) en el campo de abajo.</span></div>
+    <div class="field"><label>URL del Apps Script (Google Sheets)</label><input type="url" id="driveUrl" placeholder="https://script.google.com/macros/s/..." inputmode="url"></div>
+    <div class="field"><label>Nombre de la hoja (pestaña)</label><input type="text" id="driveSheet" value="Hoja1" placeholder="Hoja1"></div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn btn-secondary" onclick="closeDriveModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveDriveConfig()">Conectar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let records = JSON.parse(localStorage.getItem('neuro_v2') || '[]');
+let driveConf = JSON.parse(localStorage.getItem('neuro_drive_v2') || '{}');
+let cur = {};
+let curIdx = -1;
+let curStep = 0;
+let togs = {};
+let diagSel = '';
+let resp5Sel = '';
+let deferredPrompt = null;
+
+// ─── PWA INSTALL ─────────────────────────────────────────────────────────────
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').classList.add('show');
+});
+function installApp(){
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(()=>{ document.getElementById('installBanner').classList.remove('show'); deferredPrompt=null; });
+}
+
+// ─── SERVICE WORKER (OFFLINE) ─────────────────────────────────────────────────
+if('serviceWorker' in navigator){
+  const sw = `
+    const V='neuro-v1';
+    self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll([self.location.pathname]))));
+    self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));
+  `;
+  const blob = new Blob([sw],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goHome(){ showScreen('scHome'); updateStats(); }
+function goRecords(){ renderRecords(); showScreen('scRecords'); }
+function goNewForm(idx){
+  curIdx = idx !== undefined ? idx : -1;
+  cur = curIdx >= 0 ? Object.assign({},records[curIdx]) : {};
+  togs = cur._togs || {};
+  diagSel = cur.diagnostico || '';
+  resp5Sel = cur.respuesta5 || '';
+  curStep = 0;
+  document.getElementById('fTitle').textContent = curIdx >= 0 ? 'Editar registro' : 'Nuevo registro';
+  renderStepper(); renderStep();
+  showScreen('scForm');
+}
+function formBack(){ goHome(); }
+
+// ─── STEPS CONFIG ────────────────────────────────────────────────────────────
+const STEPS = [
+  {id:'epi',lbl:'Epidemio.'},
+  {id:'cli',lbl:'Clínica'},
+  {id:'est',lbl:'Estudios'},
+  {id:'tra',lbl:'Tratam.'},
+  {id:'eds',lbl:'EDSS'},
+  {id:'dia',lbl:'Diagnóst.'},
+];
+
+const SYMS = ['fiebre','vomitos','sensorio','cefalea','convulsiones','parestesias','marcha','mielitis','visuales','craneales','ataxia','pares'];
+const SYMS_LBL = {fiebre:'Fiebre',vomitos:'Vómitos',sensorio:'Alt. sensorio',cefalea:'Cefalea',convulsiones:'Convulsiones',parestesias:'Parestesias',marcha:'Alt. marcha',mielitis:'Mielitis transversa',visuales:'Alt. visuales',craneales:'Alt. craneales',ataxia:'Ataxia',pares:'Alt. pares craneales'};
+
+function sec(id){
+  const SL = (n,id,opts,req)=>`<div class="field"><label>${n}${req?' *':''}</label><select id="f_${id}"><option value="">— elegir —</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select></div>`;
+  const TXT = (n,id,ph)=>`<div class="field"><label>${n}</label><input type="text" id="f_${id}" placeholder="${ph||''}"></div>`;
+  const TA = (n,id,ph)=>`<div class="field"><label>${n}</label><textarea id="f_${id}" placeholder="${ph||''}"></textarea></div>`;
+  const YESNO = ['Si','No'];
+  const POS = ['POSITIVO','NEGATIVO','NO REALIZADO'];
+  const NOR = ['NORMAL','PATOLOGICO'];
+  const NORP = ['NORMAL','PATOLÓGICO','NO REALIZADO'];
+
+  const H = s => `<div class="subsec"><div class="subsec-label">${s}</div>`;
+  const d = {
+    epi: `<div style="background:var(--blue);color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:10px;"><div style="font-size:22px;">👤</div><div><div style="font-weight:700;font-size:15px;">Datos epidemiológicos</div><div style="font-size:12px;opacity:.8;margin-top:2px;">Información del paciente</div></div></div>
+    ${TXT('Nombre y apellido *','nomina','Nombre completo')}
+    <div class="col2">${TXT('DNI *','dni','Número')}<div></div></div>
+    <div class="col2">
+      ${SL('Sexo','sexo',['MASCULINO','FEMENINO'],true)}
+      ${SL('Edad','edad',['3 años','4 años','5 años','6 años','7 años','8 años','9 años','10 años','11 años','12 años','13 años','14 años','15 años'])}
+    </div>
+    ${TXT('Enfermedad de base','enfermedad','Diagnóstico de base')}`,
+
+    cli: `<div style="background:var(--green);color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:10px;"><div style="font-size:22px;">🩺</div><div><div style="font-weight:700;font-size:15px;">Clínica</div><div style="font-size:12px;opacity:.8;margin-top:2px;">Síntomas y presentación</div></div></div>
+    ${H('Síntomas — tocá para marcar Sí / No')}<div class="tg-grid" id="symsGrid"></div></div>
+    ${H('Déficit y presentación')}
+    <div class="col2">
+      ${SL('Déficit SNC','deficit_snc',['SI','NO'])}
+      ${SL('Tipo presentación','tpc',['ENCEFALOPÁTICA','MEDULAR','ÓPTICA','SME.TRONCO ENCEFÁLICO','SME. CEREBELOSO','SME CEREBRAL','VARIOS'])}
+    </div>
+    <div class="col2">
+      ${SL('Déficit focal','deficit_tipo',['UNIFOCAL','MULTIFOCAL'])}
+      ${SL('Curso clínico','curso',['MONOFÁSICO','RECURRENTE','PROGRESIVO'])}
+    </div>
+    ${TA('Observaciones clínicas','cli_obs','Notas adicionales')}</div>`,
+
+    est: `<div style="background:var(--amber);color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:10px;"><div style="font-size:22px;">🔬</div><div><div style="font-weight:700;font-size:15px;">Estudios complementarios</div><div style="font-size:12px;opacity:.8;margin-top:2px;">LCR, Serologías, RMN, Anticuerpos</div></div></div>
+    ${H('LCR')}
+    <div class="col2">
+      ${SL('Citoquímico','lcr',['PLEOCITOSIS','PROTEINORRAQUIA','AMBAS','NORMAL'])}
+      ${SL('Bandas oligoclonales','bandas',POS)}
+      ${SL('Cultivo BAC','cult_bac',POS)}
+      ${SL('Cultivo VIRO','cult_viro',POS)}
+    </div></div>
+    ${H('Serologías')}
+    <div class="col2">
+      ${SL('VDRL','vdrl',POS)}${SL('VHI','vhi',POS)}
+      ${SL('VHB','vhb',POS)}${SL('VHC','vhc',POS)}
+      ${SL('H. Zoster','zoster',POS)}${SL('Varicela','varicela',POS)}
+      ${SL('E. Barr','ebarr',POS)}
+    </div></div>
+    ${H('RMN (con/sin contraste)')}
+    <div class="col2">
+      ${SL('Cerebral','rmn_cerebral',NOR)}${SL('Órbita','rmn_orbita',NOR)}
+      ${SL('Medular completa','rmn_medular',NOR)}${SL('RM Órbita','rm_orbita',NOR)}
+    </div>
+    ${TA('Descripción de hallazgos','rmn_desc','Hallazgos relevantes')}</div>
+    ${H('Anticuerpos y autoinmunidad')}
+    <div class="col2">
+      ${SL('Anti MOG','antimog',POS)}${SL('Anti AQP4','antiaqp4',POS)}
+      ${SL('PEAT','peat',['NORMAL','PATOLOGICO','NO REALIZADO'])}${SL('OCT','oct',['NORMAL','PATOLOGICO','NO REALIZADO'])}
+      ${SL('Inmunológico','inmunologico',NORP)}${SL('Reumatológico','reumatologico',NORP)}
+      ${SL('Tiroideo','tiroideo',NORP)}
+    </div></div>`,
+
+    tra: `<div style="background:var(--purple);color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:10px;"><div style="font-size:22px;">💊</div><div><div style="font-weight:700;font-size:15px;">Tratamiento</div><div style="font-size:12px;opacity:.8;margin-top:2px;">Agudo y crónico</div></div></div>
+    ${H('Fase aguda')}
+    ${SL('Tratamiento inicial','trat_inicial',['PULSO DE CORTICOIDE','GAMMA','PLASMA FERESIS','INMUNOMODULADORES'])}
+    <div class="field"><label>Respuesta al 5to día</label>
+      <div class="tg-grid" style="grid-template-columns:1fr 1fr;">
+        <button class="tg-btn" id="t_resp5_si" onclick="setResp('SI')">✓ Sí respondió</button>
+        <button class="tg-btn" id="t_resp5_no" onclick="setResp('NO')">✗ No respondió</button>
+      </div>
+    </div></div>
+    ${H('Fase crónica')}
+    ${SL('Tratamiento segunda línea','trat_2da',['PULSO DE CORTICOIDE','GAMMA','PLASMA FERESIS','INMUNOMODULADORES','SIN REQUERIMIENTO'])}</div>`,
+
+    eds: `<div style="background:var(--teal);color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:10px;"><div style="font-size:22px;">📊</div><div><div style="font-weight:700;font-size:15px;">Escala EDSS modificada</div><div style="font-size:12px;opacity:.8;margin-top:2px;">Respuesta clínica</div></div></div>
+    ${SL('Puntaje EDSS *','edss_puntaje',['1','2','3','4','5','6','7','8','9','10'])}
+    ${SL('Interpretación','edss_interp',['SIN INCAPACIDAD','INCAPACIDAD LEVE-MODERADA','LIMITACION PARA LA DEAMBULACION U OTRAS TAREAS','CAMA SILLA ASEO PERSONAL CON AYUDA'])}
+    ${TA('Observaciones EDSS','edss_obs','Evolución clínica, notas')}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+      <div style="background:var(--blue-light);border-radius:8px;padding:10px;font-size:12px;color:var(--blue-dark);"><strong>1–3</strong><br>Sin incapacidad</div>
+      <div style="background:var(--amber-light);border-radius:8px;padding:10px;font-size:12px;color:var(--amber);"><strong>4–6</strong><br>Incapacidad leve-mod.</div>
+      <div style="background:var(--coral-light);border-radius:8px;padding:10px;font-size:12px;color:var(--coral);"><strong>7–8</strong><br>Limitación deambulación</div>
+      <div style="background:var(--red-light);border-radius:8px;padding:10px;font-size:12px;color:var(--red);"><strong>9–10</strong><br>Cama/silla, aseo con ayuda</div>
+    </div>`,
+
+    dia: `<div style="background:var(--coral);color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:10px;"><div style="font-size:22px;">📋</div><div><div style="font-weight:700;font-size:15px;">Diagnóstico final</div><div style="font-size:12px;opacity:.8;margin-top:2px;">Último paso</div></div></div>
+    <div class="field"><label>Diagnóstico *</label>
+      <div class="tg-grid" style="gap:10px;">
+        <button class="tg-btn" id="d_ADEM" onclick="setDiag('ADEM')" style="padding:18px 8px;font-size:16px;font-weight:700;">ADEM</button>
+        <button class="tg-btn" id="d_MOGAD" onclick="setDiag('MOGAD')" style="padding:18px 8px;font-size:16px;font-weight:700;">MOGAD</button>
+        <button class="tg-btn" id="d_EM" onclick="setDiag('EM')" style="padding:18px 8px;font-size:16px;font-weight:700;">EM</button>
+        <button class="tg-btn" id="d_AQP4" onclick="setDiag('AQP4')" style="padding:18px 8px;font-size:16px;font-weight:700;">AQP4</button>
+      </div>
+    </div>
+    <div id="diagSummary" style="display:none;background:var(--bg);border-radius:12px;padding:14px;border:1px solid var(--border);margin-top:8px;">
+      <div style="font-weight:700;font-size:13px;margin-bottom:10px;color:var(--text2);">RESUMEN DEL REGISTRO</div>
+      <div id="diagSummaryRows"></div>
+    </div>`
+  };
+  return d[id] || '';
+}
+
+// ─── STEPPER ─────────────────────────────────────────────────────────────────
+function renderStepper(){
+  const bar = document.getElementById('fStepper');
+  bar.innerHTML = STEPS.map((s,i)=>{
+    const done = i < curStep, active = i === curStep;
+    const dot = done ? '✓' : i+1;
+    return `<div class="st" onclick="goStep(${i})"><div class="st-dot ${active?'active':done?'done':''}">${dot}</div><div class="st-lbl ${active?'active':''}">${s.lbl}</div></div>`
+      + (i < STEPS.length-1 ? `<div class="st-line ${done?'done':''}"></div>` : '');
+  }).join('');
+}
+
+// ─── RENDER STEP ─────────────────────────────────────────────────────────────
+function renderStep(){
+  const s = STEPS[curStep];
+  document.getElementById('fSub').textContent = `Paso ${curStep+1} de ${STEPS.length}`;
+  document.getElementById('fCounter').textContent = `${curStep+1}/${STEPS.length}`;
+  document.getElementById('fProg').style.width = `${((curStep+1)/STEPS.length)*100}%`;
+  document.getElementById('fBody').innerHTML = sec(s.id);
+  document.getElementById('fBtnBack').style.display = curStep > 0 ? 'flex' : 'none';
+  const isLast = curStep === STEPS.length - 1;
+  const nb = document.getElementById('fBtnNext');
+  nb.className = isLast ? 'btn btn-success' : 'btn btn-primary';
+  nb.innerHTML = isLast ? '💾 Guardar registro' : 'Siguiente ›';
+  restoreStep(s.id);
+  renderStepper();
+  if(s.id === 'dia') renderDiagSummary();
+}
+
+// ─── RESTORE / SAVE STEP ─────────────────────────────────────────────────────
+function restoreStep(sid){
+  if(sid === 'cli'){
+    const grid = document.getElementById('symsGrid');
+    if(!grid) return;
+    grid.innerHTML = SYMS.map(k=>`<button class="tg-btn" id="t_${k}" onclick="togSym('${k}')">${SYMS_LBL[k]}</button>`).join('');
+    SYMS.forEach(k=>{
+      const btn=document.getElementById('t_'+k), v=togs[k];
+      if(btn){ btn.classList.toggle('si',v==='Si'); btn.classList.toggle('no',v==='No'); }
+    });
+    ['deficit_snc','tpc','deficit_tipo','curso','cli_obs'].forEach(f=>{
+      const el=document.getElementById('f_'+f); if(el&&cur[f]) el.value=cur[f];
+    });
+  } else if(sid==='tra'){
+    const si=document.getElementById('t_resp5_si'),no=document.getElementById('t_resp5_no');
+    if(si){ si.classList.toggle('si',resp5Sel==='SI'); }
+    if(no){ no.classList.toggle('no',resp5Sel==='NO'); }
+    ['trat_inicial','trat_2da'].forEach(f=>{ const el=document.getElementById('f_'+f); if(el&&cur[f]) el.value=cur[f]; });
+  } else if(sid==='dia'){
+    ['ADEM','MOGAD','EM','AQP4'].forEach(d=>{ const btn=document.getElementById('d_'+d); if(btn) btn.classList.toggle('sel',diagSel===d); });
+  } else {
+    document.querySelectorAll('#fBody input,#fBody select,#fBody textarea').forEach(el=>{ if(el.id&&el.id.startsWith('f_')) el.value=cur[el.id.slice(2)]||''; });
+  }
+}
+
+function saveStep(sid){
+  if(sid==='cli'){
+    cur._togs=togs; SYMS.forEach(k=>{ if(togs[k]) cur[k]=togs[k]; });
+    ['deficit_snc','tpc','deficit_tipo','curso','cli_obs'].forEach(f=>{ const el=document.getElementById('f_'+f); if(el) cur[f]=el.value; });
+  } else if(sid==='tra'){
+    cur.respuesta5=resp5Sel;
+    ['trat_inicial','trat_2da'].forEach(f=>{ const el=document.getElementById('f_'+f); if(el) cur[f]=el.value; });
+  } else if(sid==='dia'){
+    cur.diagnostico=diagSel;
+  } else {
+    document.querySelectorAll('#fBody input,#fBody select,#fBody textarea').forEach(el=>{ if(el.id&&el.id.startsWith('f_')) cur[el.id.slice(2)]=el.value; });
+  }
+}
+
+// ─── NAVIGATION STEPS ────────────────────────────────────────────────────────
+function stepNext(){
+  saveStep(STEPS[curStep].id);
+  if(curStep < STEPS.length-1){ curStep++; renderStep(); document.getElementById('fBody').scrollTop=0; }
+  else finalSave();
+}
+function stepPrev(){
+  saveStep(STEPS[curStep].id);
+  if(curStep>0){ curStep--; renderStep(); }
+}
+function goStep(i){ saveStep(STEPS[curStep].id); curStep=i; renderStep(); }
+
+// ─── TOGGLE FUNCTIONS ─────────────────────────────────────────────────────────
+function togSym(k){
+  const curr=togs[k];
+  togs[k] = curr==='Si'?'No':curr==='No'?undefined:'Si';
+  const btn=document.getElementById('t_'+k);
+  if(btn){ btn.classList.toggle('si',togs[k]==='Si'); btn.classList.toggle('no',togs[k]==='No'); }
+}
+function setResp(val){
+  resp5Sel = resp5Sel===val?'':val;
+  const si=document.getElementById('t_resp5_si'),no=document.getElementById('t_resp5_no');
+  if(si) si.classList.toggle('si',resp5Sel==='SI');
+  if(no) no.classList.toggle('no',resp5Sel==='NO');
+}
+function setDiag(val){
+  diagSel = diagSel===val?'':val;
+  ['ADEM','MOGAD','EM','AQP4'].forEach(d=>{ const btn=document.getElementById('d_'+d); if(btn) btn.classList.toggle('sel',diagSel===d); });
+  renderDiagSummary();
+}
+
+// ─── SUMMARY ──────────────────────────────────────────────────────────────────
+function renderDiagSummary(){
+  const box=document.getElementById('diagSummary'), rows=document.getElementById('diagSummaryRows');
+  if(!box||!rows) return;
+  const items=[['Paciente',cur.nomina||'—'],['DNI',cur.dni||'—'],['Edad',cur.edad||'—'],['Curso',cur.curso||'—'],['Anti MOG',cur.antimog||'—'],['Anti AQP4',cur.antiaqp4||'—'],['Trat. inicial',cur.trat_inicial||'—'],['EDSS',cur.edss_puntaje||(cur.edss_puntaje+' — '+cur.edss_interp)||'—'],['Diagnóstico',diagSel||'Pendiente']];
+  rows.innerHTML=items.map(([k,v])=>`<div class="summary-row"><span class="summary-key">${k}</span><span class="summary-val">${v}</span></div>`).join('');
+  box.style.display='block';
+}
+
+// ─── SAVE ─────────────────────────────────────────────────────────────────────
+async function finalSave(){
+  if(!cur.nomina && !cur.dni){ showToast('Ingresá nombre o DNI antes de guardar.','err'); return; }
+  cur._ts = new Date().toISOString();
+  cur._device = navigator.userAgent.slice(0,30);
+  if(curIdx>=0) records[curIdx]=cur; else records.push(cur);
+  localStorage.setItem('neuro_v2',JSON.stringify(records));
+  showToast('Guardado localmente ✓','ok');
+  if(driveConf.url) await syncToDrive(cur);
+  setTimeout(()=>goHome(),1000);
+}
+
+// ─── DRIVE SYNC ──────────────────────────────────────────────────────────────
+async function syncToDrive(row){
+  if(!driveConf.url) return;
+  const fields=['nomina','dni','sexo','edad','enfermedad','fiebre','vomitos','sensorio','cefalea','convulsiones','parestesias','marcha','mielitis','visuales','craneales','ataxia','pares','deficit_snc','tpc','deficit_tipo','curso','cli_obs','lcr','bandas','cult_bac','cult_viro','vdrl','vhi','vhb','vhc','zoster','varicela','ebarr','rmn_cerebral','rmn_orbita','rmn_medular','rm_orbita','rmn_desc','antimog','antiaqp4','peat','oct','inmunologico','reumatologico','tiroideo','trat_inicial','respuesta5','trat_2da','edss_puntaje','edss_interp','edss_obs','diagnostico','_ts'];
+  try{
+    await fetch(driveConf.url,{method:'POST',mode:'no-cors',body:JSON.stringify({sheet:driveConf.sheet||'Hoja1',row:fields.map(f=>row[f]||'')})});
+    showToast('Sincronizado con Google Sheets ✓','info');
+  } catch(e){ showToast('No se pudo sincronizar con Drive','err'); }
+}
+
+// ─── RECORDS LIST ─────────────────────────────────────────────────────────────
+function renderRecords(){
+  const el=document.getElementById('recordsList');
+  if(records.length===0){ el.innerHTML='<div style="text-align:center;padding:48px 20px;color:var(--text2);"><div style="font-size:48px;margin-bottom:12px;">📭</div><div style="font-size:15px;font-weight:600;">No hay registros todavía</div><div style="font-size:13px;margin-top:6px;">Tocá + para agregar el primero</div></div>'; return; }
+  const bmap={MOGAD:'b-mogad',ADEM:'b-adem',EM:'b-em',AQP4:'b-aqp4'};
+  el.innerHTML = records.map((r,i)=>{
+    const ts=r._ts?new Date(r._ts).toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'2-digit'}):'';
+    const bc=bmap[r.diagnostico]||'b-nd';
+    return `<div class="rec-item" onclick="goNewForm(${i})">
+      <div class="rec-top"><div class="rec-name">${r.nomina||'Sin nombre'}</div><span class="badge ${bc}">${r.diagnostico||'Sin dx'}</span></div>
+      <div class="rec-meta"><span>🪪 ${r.dni||'—'}</span><span>📅 ${r.edad||'—'}</span><span>📊 EDSS ${r.edss_puntaje||'—'}</span><span>🕐 ${ts}</span></div>
+    </div>`;
+  }).reverse().join('');
+}
+
+// ─── STATS ───────────────────────────────────────────────────────────────────
+function updateStats(){
+  const today=new Date().toLocaleDateString('es-AR');
+  document.getElementById('hTotal').textContent=records.length;
+  document.getElementById('hHoy').textContent=records.filter(r=>r._ts&&new Date(r._ts).toLocaleDateString('es-AR')===today).length;
+  document.getElementById('hMogad').textContent=records.filter(r=>r.diagnostico==='MOGAD').length;
+  document.getElementById('hAdem').textContent=records.filter(r=>r.diagnostico==='ADEM').length;
+  const dc=document.getElementById('driveCard');
+  if(driveConf.url){
+    document.getElementById('driveIcon').className='drive-icon connected';
+    document.getElementById('driveIcon').textContent='✅';
+    document.getElementById('driveName').textContent='Google Sheets conectado';
+    document.getElementById('driveStatusTxt').textContent='Los datos se sincronizan automáticamente';
+  }
+}
+
+// ─── DRIVE MODAL ─────────────────────────────────────────────────────────────
+function openDriveSetup(){
+  if(driveConf.url) document.getElementById('driveUrl').value=driveConf.url;
+  if(driveConf.sheet) document.getElementById('driveSheet').value=driveConf.sheet;
+  document.getElementById('driveModal').classList.add('show');
+}
+function closeDriveModal(){ document.getElementById('driveModal').classList.remove('show'); }
+function saveDriveConfig(){
+  const url=document.getElementById('driveUrl').value.trim();
+  if(!url){ showToast('Pegá la URL del Apps Script','err'); return; }
+  driveConf={url,sheet:document.getElementById('driveSheet').value.trim()||'Hoja1'};
+  localStorage.setItem('neuro_drive_v2',JSON.stringify(driveConf));
+  closeDriveModal(); updateStats();
+  showToast('Drive conectado correctamente ✓','ok');
+}
+
+// ─── EXPORT ───────────────────────────────────────────────────────────────────
+function exportCSV(){
+  if(!records.length){ showToast('No hay registros para exportar','err'); return; }
+  const fields=['nomina','dni','sexo','edad','enfermedad','fiebre','vomitos','sensorio','cefalea','convulsiones','parestesias','marcha','mielitis','visuales','craneales','ataxia','pares','deficit_snc','tpc','deficit_tipo','curso','cli_obs','lcr','bandas','cult_bac','cult_viro','vdrl','vhi','vhb','vhc','zoster','varicela','ebarr','rmn_cerebral','rmn_orbita','rmn_medular','rm_orbita','rmn_desc','antimog','antiaqp4','peat','oct','inmunologico','reumatologico','tiroideo','trat_inicial','respuesta5','trat_2da','edss_puntaje','edss_interp','edss_obs','diagnostico','_ts'];
+  const hdrs=['Nombre','DNI','Sexo','Edad','Enf.base','Fiebre','Vómitos','Alt.sensorio','Cefalea','Convulsiones','Parestesias','Alt.marcha','Mielitis','Alt.visuales','Alt.craneales','Ataxia','Alt.pares','Déficit SNC','TPC','Déficit tipo','Curso','Obs.clínica','LCR','Bandas','Cult.BAC','Cult.VIRO','VDRL','VHI','VHB','VHC','Zoster','Varicela','E.Barr','RMN cerebral','RMN órbita','RMN medular','RM órbita','Desc.RMN','Anti MOG','Anti AQP4','PEAT','OCT','Inmunológico','Reumatológico','Tiroideo','Trat.inicial','Resp.5toDía','Trat.2da','EDSS','EDSS interp','Obs.EDSS','Diagnóstico','Fecha'];
+  let csv='\uFEFF'+hdrs.join(',')+'\n';
+  records.forEach(r=>{ csv+=fields.map(f=>'"'+(r[f]||'').replace(/"/g,'""')+'"').join(',')+'\n'; });
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download='neurologia_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+  showToast('CSV exportado ✓','ok');
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg,type){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className=`toast show ${type||''}`;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+// ─── MANIFEST (PWA) ────────────────────────────────────────────────────────────
+const manifest={name:'Neurología Pediátrica',short_name:'Neurología',start_url:'.',display:'standalone',background_color:'#f5f7fa',theme_color:'#185FA5',description:'Base de datos desmielinizantes pediátricas',icons:[{src:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="%23185FA5"/><text y="130" x="96" text-anchor="middle" font-size="120" fill="white">🧠</text></svg>',sizes:'192x192',type:'image/svg+xml'}]};
+const mblob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
+document.getElementById('manifestLink').href=URL.createObjectURL(mblob);
+
+updateStats();
+</script>
+</body>
+</html>
